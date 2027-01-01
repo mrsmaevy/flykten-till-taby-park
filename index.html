@@ -35,7 +35,7 @@ p{margin:0}
 .top{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;background:#2c4037;font-weight:700;font-size:15px;display:grid;place-items:center}
 .top.puls{background:var(--gul);color:#21170a}
 #brev{grid-column:1/-1;display:flex;gap:6px;align-items:center;font-size:14px;color:var(--dim)}
-#brev b{width:26px;height:26px;border:1.5px solid var(--line);border-radius:5px;display:grid;place-items:center;font:700 19px/1 Grenze,serif;color:#21170a}
+#brev b{width:32px;height:32px;border:1.5px solid var(--line);border-radius:5px;display:grid;place-items:center;font:700 23px/1 Atkinson,sans-serif;color:#10140a}
 #brev b.har{background:var(--spok);border-color:var(--spok)}
 /* rum */
 .scen{position:relative;background:#060a08;overflow:hidden}
@@ -43,6 +43,7 @@ p{margin:0}
 .scen::after{content:"";position:absolute;inset:auto 0 0;height:52px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
 .zoom>img{animation:zoom 16s ease-in-out infinite alternate}
 @keyframes zoom{to{transform:scale(1.06)}}
+.lapp{position:absolute;left:50%;bottom:10px;z-index:3;width:max-content;max-width:calc(100% - 24px);transform:translateX(-50%) rotate(-1deg);background:#f3dc6a;color:#1a1208;font-weight:700;font-size:19px;line-height:1.25;text-align:center;padding:9px 16px;border-radius:3px;box-shadow:0 8px 20px #000a;pointer-events:none}.lapp:empty{display:none}
 .ljus{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle 112px at var(--x,50%) var(--y,58%),rgba(255,214,120,.16) 0,rgba(7,12,10,.1) 56px,rgba(4,7,6,.985) 110px);transition:opacity .6s}
 .rum{position:relative;padding:4px 16px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;flex:1}
 .rum h2{font-size:36px}
@@ -138,6 +139,7 @@ body.dag{background:#f6ecd4;color:#2b2a20;color-scheme:light}
 .konf{position:fixed;top:-20px;width:10px;height:15px;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translate(var(--dx),108vh) rotate(900deg)}}
 @media(prefers-reduced-motion:reduce){.zoom>img,.ogon,.skak,#ark>div{animation:none}.konf{display:none}}
+.ord button,.bokstav b{font-family:Atkinson,sans-serif!important;font-weight:700}.ord button{font-size:32px!important}.ord.br button{color:#10140a}.bokstav b{font-size:46px!important}
 </style>
 </head>
 <body>
@@ -194,6 +196,7 @@ let missar=0,ledNiva=0,stada=null,tillfalle=0;
 const felSag=t=>{missar++;fel();const f=$('.fel');f.textContent=t;f.classList.remove('skak');void f.offsetWidth;f.classList.add('skak');if(missar>=2)$('#led').classList.add('puls')};
 const val=a=>a[missar%a.length];
 
+const LAPPAR=[[38,34,'Vikarielista. Mån: ? Tis: ?? Ons: Hjälp. Tor: Någon? Fre: Gympa'],[60.5,27.5,'Vem har tagit min häftapparat? IGEN!'],[60.7,41,'Diska din mugg! /Muggarna'],[91,37.5,'Vem åt min matlåda?!'],[66.7,67,'Vattnad för 9 år sedan'],[56,61,'Mikron blinkar: RENGÖR']];
 const RUM=[
 {plats:'Byängsskolan, 23.59',namn:'Personalrummet',brev:'S',scen:sPersonal,
  sag:'Hej! Fröken Krita. Jag har haft rastvakt sedan 60-talet. Lyset är trasigt, men du har ju en ficklampa.',
@@ -201,12 +204,12 @@ const RUM=[
  html:'<div class="disp"><i></i><i></i><i></i><i></i></div><div class="fel" role="status"></div><div class="knapp"></div>',
  led:['Fyra saker i rummet har varsin siffra. Krukväxten är bara sorglig, den räknas inte.','Jackan hänger till vänster. Bryggaren står på bänken, listan sitter ovanför och kylen står till höger.','Koden är 0745.'],
  fx:'dorr',klar:['Klick!','07.45. Tiden då någon annan redan har tagit det sista kaffet.'],
- kor(r,klar){const sc=$('.scen');sc.insertAdjacentHTML('beforeend','<div class="ljus"></div>');sc.style.touchAction='none';const l=$('.ljus');
-  const m=e=>{const b=sc.getBoundingClientRect();l.style.setProperty('--x',e.clientX-b.left+'px');l.style.setProperty('--y',e.clientY-b.top+'px')};
+ kor(r,klar){const sc=$('.scen');sc.insertAdjacentHTML('beforeend','<div class="ljus"></div><div class="lapp" aria-live="polite"></div>');sc.style.touchAction='none';const l=$('.ljus');
+  const m=e=>{const b=sc.getBoundingClientRect();l.style.setProperty('--x',e.clientX-b.left+'px');l.style.setProperty('--y',e.clientY-b.top+'px');let n='',d=12;for(const [x,y,t] of LAPPAR){const a=Math.hypot((e.clientX-b.left)/b.width*100-x,((e.clientY-b.top)/b.height*100-y)*.63);if(a<d){d=a;n=t}}const q=$('.lapp');if(q.textContent!==n)q.textContent=n};
   sc.onpointerdown=e=>{sc.setPointerCapture(e.pointerId);m(e)};sc.onpointermove=m;
   let k='';const rita=()=>$$('.disp i').forEach((x,i)=>x.textContent=k[i]||'');
   fx('bu',.6,1,.5);$('.knapp').innerHTML=[1,2,3,4,5,6,7,8,9,0].map(n=>`<button>${n}</button>`).join('');
-  $$('.knapp button').forEach(b=>b.onclick=()=>{if(k.length>3)return;k+=b.textContent;fx('knapp',.9,1+b.textContent*.04);rita();if(k.length===4)setTimeout(()=>{if(k==='0745'){l.style.opacity=0;klar(700)}else{felSag(val(['Dörren fnissar. Fel kod.','Nej. Det där var koden till Schoolsoft.','Fel. Låset suckar som en åtta på en måndag.']));k='';rita()}},250)});}},
+  $$('.knapp button').forEach(b=>b.onclick=()=>{if(k.length>3)return;k+=b.textContent;fx('knapp',.9,1+b.textContent*.04);rita();if(k.length===4)setTimeout(()=>{if(k==='0745'){l.style.opacity=0;$('.lapp').textContent='';klar(700)}else{felSag(val(['Dörren fnissar. Fel kod.','Nej. Det där var koden till Schoolsoft.','Fel. Låset suckar som en åtta på en måndag.']));k='';rita()}},250)});}},
 
 {plats:'Byängsskolan, korridoren',namn:'Kopiatorn har vaknat',brev:'Ö',scen:sKopiator,
  sag:'Den blockerar vägen ut! Den har väntat i alla år på att någon ska läsa felmeddelandet.',
@@ -358,7 +361,7 @@ function vast(){
  $('#led').hidden=true;const b=$$('.rum .btn');b[0].onclick=()=>val2('Hela korridoren applåderar. Ingen hade väntat sig det här, minst av alla du.');b[1].onclick=()=>val2('Det gör du ju redan. Fint försök. Västen landar ändå på dina axlar.');b[2].onclick=()=>val2('Det har alla. Fröken Krita har sett din kalender. Den är tom.');
 }
 
-const FRAGOR=['Vad kommer du att sakna mest från Byängsskolan?','Vilken är den bästa ursäkt du har hört för en glömd läxa?','Vad hittade du när du packade som du inte vill prata om?','Vilket rum i nya skolan har du redan gått vilse i?','Vad borde stå på skylten i personalrummet?','Vem här inne skulle klara sig bäst mot kopiatorn?'];
+const FRAGOR=['Vad kommer du att sakna mest från Byängsskolan?','Vilken är den bästa ursäkt du har hört för en glömd läxa?','Vad är det konstigaste du hittade när du packade inför flytten?','Vad ser du mest fram emot i nya skolan?','Vilken lapp borde sitta på kylskåpet i nya personalrummet?','Vad är det roligaste en elev har sagt till dig?'];
 function slut(fest){
  if(stada){stada();stada=null}document.body.className='dag';const s=Math.max(1,Math.round((S.slut-S.start)/1000)),m=Math.floor(s/60),tid=`${m}:${String(s%60).padStart(2,'0')}`;
  const titel=S.led===0?'Rymde utan en enda ledtråd. Misstänkt duktigt.':S.led<5?'Godkänd rymning. Frågade om hjälp i precis lagom mängd.':'Högsta betyg i att be om hjälp. Det är ju det vi lär ut.';let q=Math.random()*FRAGOR.length|0;
